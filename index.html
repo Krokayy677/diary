@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Дневник</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050506;--panel:#131316;--panel-2:#1a1a1f;--stroke:rgba(255,255,255,.09);
+  --stroke-strong:rgba(255,255,255,.16);--text:#f2f2f4;--dim:#7b7b85;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100%;overflow-x:hidden}
+.hidden{display:none!important}
+
+/* ВХОД */
+.login-screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:radial-gradient(circle at 50% 30%,#101014 0%,#050506 65%);z-index:100}
+.login-card{width:100%;max-width:380px;padding:36px 24px;border-radius:30px;background:var(--panel);
+  border:1px solid var(--stroke);text-align:center;animation:cardIn .7s cubic-bezier(.22,1,.36,1) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.login-dots{display:grid;grid-template-columns:repeat(9,6px);gap:8px;justify-content:center;margin-bottom:26px}
+.login-dots span{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.15)}
+.login-dots span.on{background:#e6e6ea;box-shadow:0 0 10px rgba(255,255,255,.55)}
+.login-card h1{font-size:26px;font-weight:800;letter-spacing:-.6px}
+.login-sub{color:var(--dim);font-size:13.5px;margin-top:6px}
+.pill-btn{margin-top:26px;width:100%;padding:15px 18px;border-radius:999px;border:1px solid var(--stroke-strong);
+  background:#e9e9ee;color:#0a0a0c;font-family:inherit;font-size:14.5px;font-weight:700;cursor:pointer;
+  transition:transform .18s,box-shadow .25s;box-shadow:0 8px 28px rgba(255,255,255,.12)}
+.pill-btn:active{transform:scale(.97)}
+
+/* ПРИЛОЖЕНИЕ */
+.app{max-width:520px;margin:0 auto;min-height:100vh;padding:18px 16px 130px;display:flex;flex-direction:column;gap:16px;
+  animation:appIn .55s cubic-bezier(.22,1,.36,1) both}
+@keyframes appIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.status-pill{align-self:center;display:inline-flex;align-items:center;gap:9px;padding:9px 18px;border-radius:999px;
+  background:rgba(255,255,255,.04);border:1px solid var(--stroke);font-size:12.5px;font-weight:600;color:#d8d8de}
+.status-pill .dot{width:7px;height:7px;border-radius:50%;background:#e9e9ee;box-shadow:0 0 10px rgba(255,255,255,.7);
+  animation:dotPulse 2s ease-in-out infinite}
+@keyframes dotPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.8)}}
+
+.date-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:600;
+  letter-spacing:1.6px;color:var(--dim);text-transform:uppercase;margin-top:4px;padding:0 4px}
+
+.dot-matrix{display:grid;grid-template-columns:repeat(30,1fr);gap:6px;padding:6px 4px 2px}
+.dot-matrix i{display:block;width:100%;aspect-ratio:1/1;border-radius:50%;background:rgba(255,255,255,.07);
+  transition:background .3s,box-shadow .3s,transform .3s}
+.dot-matrix i.lit{background:#e2e2e8;box-shadow:0 0 8px rgba(255,255,255,.45)}
+.dot-matrix i.active{background:#fff;box-shadow:0 0 12px rgba(255,255,255,.85);transform:scale(1.15)}
+
+.now-row{display:flex;align-items:center;gap:10px;padding:2px 4px}
+.now-badge{padding:6px 13px;border-radius:999px;border:1px solid var(--stroke-strong);background:rgba(255,255,255,.03);
+  font-size:10.5px;font-weight:700;letter-spacing:1.4px;color:#e2e2e8;text-transform:uppercase}
+.now-text{font-size:13px;color:var(--dim);font-weight:500}
+
+.assistant{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:22px;background:var(--panel);
+  border:1px solid var(--stroke);cursor:pointer;transition:border-color .25s,background .25s,transform .2s}
+.assistant:active{transform:scale(.985)}
+.assistant-dots{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.04);display:grid;
+  grid-template-columns:repeat(4,1fr);gap:4px;padding:10px;flex:0 0 44px}
+.assistant-dots span{border-radius:50%;background:rgba(255,255,255,.35)}
+.assistant-dots span.off{background:rgba(255,255,255,.1)}
+.assistant-text{flex:1;min-width:0}
+.a-title{font-size:14.5px;font-weight:700}
+.a-sub{font-size:11.5px;color:var(--dim);margin-top:2px}
+.assistant-arrow{width:38px;height:38px;border-radius:50%;border:1px solid var(--stroke-strong);
+  background:rgba(255,255,255,.05);color:#f0f0f4;font-size:16px;cursor:pointer;transition:background .2s,transform .2s}
+.assistant-arrow:active{transform:scale(.92)}
+
+.section-head{display:flex;justify-content:space-between;align-items:center;padding:6px 4px 0;font-size:11px;
+  font-weight:600;letter-spacing:1.4px;color:var(--dim);text-transform:uppercase}
+
+.drops{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 8px;padding:10px 0 6px;min-height:150px}
+.drop{position:relative;min-width:96px;padding:16px 14px;border-radius:999px;
+  background:radial-gradient(circle at 30% 25%,#2a2a30,#121216 70%);border:1px solid rgba(255,255,255,.1);
+  color:#eaeaf0;font-family:inherit;font-size:13.5px;font-weight:700;text-align:center;cursor:pointer;
+  box-shadow:0 10px 30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12);
+  animation:dropIn .5s cubic-bezier(.22,1,.36,1) both;transition:transform .3s,box-shadow .3s,border-color .3s}
+@keyframes dropIn{from{opacity:0;transform:scale(.7) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.drop:active{transform:scale(.96)}
+.drop .d-title{display:block;line-height:1.15}
+.drop .d-sub{display:block;font-size:10.5px;font-weight:500;color:var(--dim);margin-top:3px}
+.drop .d-glow{position:absolute;inset:-1px;border-radius:999px;
+  background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.06),transparent 70%);pointer-events:none}
+
+.bottom-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:calc(100% - 32px);max-width:500px;
+  display:flex;align-items:center;gap:10px;z-index:30}
+.tabs{flex:1;display:flex;padding:6px;border-radius:999px;background:rgba(18,18,22,.88);border:1px solid var(--stroke);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 10px 32px rgba(0,0,0,.55)}
+.tab{flex:1;padding:11px 6px;border-radius:999px;border:none;background:transparent;color:var(--dim);
+  font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;transition:color .25s,background .25s,transform .2s;white-space:nowrap}
+.tab.active{background:#e9e9ee;color:#0a0a0c;box-shadow:0 4px 18px rgba(255,255,255,.22)}
+.tab:active{transform:scale(.94)}
+.fab{width:52px;height:52px;flex:0 0 52px;border-radius:50%;border:1px solid var(--stroke-strong);background:#e9e9ee;
+  color:#0a0a0c;font-size:26px;font-weight:500;line-height:1;cursor:pointer;box-shadow:0 8px 26px rgba(255,255,255,.16);
+  transition:transform .2s,box-shadow .25s}
+.fab:active{transform:scale(.92) rotate(90deg)}
+
+.list-wrap{display:flex;flex-direction:column;gap:10px;padding:4px 0}
+.row-card{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:20px;
+  background:var(--panel);border:1px solid var(--stroke);animation:dropIn .4s cubic-bezier(.22,1,.36,1) both}
+.row-card .rc-title{font-size:14px;font-weight:600}
+.row-card .rc-sub{font-size:11.5px;color:var(--dim);margin-top:2px}
+.row-card .rc-badge{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:15px;background:#e9e9ee;color:#0a0a0c}
+
+.hw-item{padding:15px 16px;border-radius:20px;background:var(--panel);border:1px solid var(--stroke);
+  animation:dropIn .4s cubic-bezier(.22,1,.36,1) both}
+.hw-item .hw-t{display:flex;justify-content:space-between;align-items:center}
+.hw-item .hw-s{font-size:14px;font-weight:700}
+.hw-item .hw-d{font-size:11px;color:var(--dim)}
+.hw-item .hw-x{font-size:12.5px;color:var(--dim);margin-top:6px;line-height:1.5}
+
+/* ================== ЧАТ АССИСТЕНТА ================== */
+.chat-screen{
+  position:fixed;inset:0;z-index:200;
+  background:var(--bg);
+  display:flex;flex-direction:column;
+  transform:translateY(100%);
+  transition:transform .45s cubic-bezier(.22,1,.36,1);
+  visibility:hidden;
+}
+.chat-screen.open{transform:translateY(0);visibility:visible}
+
+.chat-header{
+  display:flex;align-items:center;gap:12px;
+  padding:16px 16px 12px;
+  border-bottom:1px solid var(--stroke);
+  background:rgba(11,11,14,.92);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.chat-close{
+  width:38px;height:38px;border-radius:50%;
+  border:1px solid var(--stroke);background:var(--panel);
+  color:var(--text);font-size:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .2s,background .2s;
+}
+.chat-close:active{transform:scale(.9)}
+.chat-title-wrap{flex:1;min-width:0}
+.chat-title{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.chat-title .ai-badge{
+  font-size:9.5px;font-weight:700;letter-spacing:.8px;
+  padding:3px 7px;border-radius:999px;
+  background:#e9e9ee;color:#0a0a0c;
+}
+.chat-sub{font-size:11.5px;color:var(--dim);margin-top:2px}
+
+.chat-body{
+  flex:1;overflow-y:auto;
+  padding:18px 16px 100px;
+  display:flex;flex-direction:column;gap:12px;
+  -webkit-overflow-scrolling:touch;
+}
+.chat-body::-webkit-scrollbar{width:0}
+
+.msg{
+  max-width:82%;padding:12px 15px;border-radius:20px;
+  font-size:13.5px;line-height:1.5;
+  animation:msgIn .4s cubic-bezier(.22,1,.36,1) both;
+  white-space:pre-wrap;word-break:break-word;
+}
+@keyframes msgIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+.msg.user{
+  align-self:flex-end;
+  background:#e9e9ee;color:#0a0a0c;
+  border-bottom-right-radius:6px;
+  font-weight:500;
+}
+.msg.bot{
+  align-self:flex-start;
+  background:var(--panel);color:var(--text);
+  border:1px solid var(--stroke);
+  border-bottom-left-radius:6px;
+}
+.msg.bot b{color:#fff;font-weight:700}
+
+.typing{
+  align-self:flex-start;
+  display:flex;gap:5px;padding:14px 16px;
+  background:var(--panel);border:1px solid var(--stroke);
+  border-radius:20px;border-bottom-left-radius:6px;
+}
+.typing span{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--dim);
+  animation:typing 1.2s ease-in-out infinite;
+}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes typing{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
+
+.chat-input-bar{
+  position:absolute;left:0;right:0;bottom:0;
+  display:flex;align-items:center;gap:10px;
+  padding:12px 14px calc(12px + env(safe-area-inset-bottom));
+  background:rgba(11,11,14,.95);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-top:1px solid var(--stroke);
+}
+.chat-input{
+  flex:1;padding:13px 16px;border-radius:999px;
+  border:1px solid var(--stroke);background:var(--panel);
+  color:var(--text);font-family:inherit;font-size:14px;
+  outline:none;transition:border-color .2s;
+}
+.chat-input:focus{border-color:var(--stroke-strong)}
+.chat-input::placeholder{color:var(--dim)}
+.chat-send{
+  width:46px;height:46px;flex:0 0 46px;border-radius:50%;
+  border:none;background:#e9e9ee;color:#0a0a0c;
+  font-size:18px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .2s,opacity .2s;
+}
+.chat-send:active{transform:scale(.9)}
+.chat-send:disabled{opacity:.4}
+
+/* быстрые подсказки */
+.suggestions{
+  display:flex;flex-wrap:wrap;gap:8px;
+  padding:0 16px 12px;
+}
+.suggestion{
+  padding:8px 14px;border-radius:999px;
+  border:1px solid var(--stroke);background:var(--panel);
+  color:var(--dim);font-family:inherit;font-size:12px;font-weight:500;
+  cursor:pointer;transition:all .2s;
+}
+.suggestion:active{transform:scale(.94);background:var(--panel-2);color:var(--text)}
+</style>
+</head>
+<body>
+
+<!-- ВХОД -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="login-dots" id="loginDots"></div>
+    <h1>Дневник</h1>
+    <p class="login-sub">Вход через Госуслуги</p>
+    <button id="gosBtn" class="pill-btn">Войти через Госуслуги →</button>
+  </div>
+</div>
+
+<!-- ПРИЛОЖЕНИЕ -->
+<div id="app" class="app hidden">
+  <div class="status-pill" id="statusPill">
+    <span class="dot"></span>
+    <span id="statusText">Уроки окончены</span>
+  </div>
+
+  <div class="date-row">
+    <span id="dateLeft">СБ, 5 ДЕКАБРЯ</span>
+    <span id="weekRight">НЕДЕЛЯ 49</span>
+  </div>
+
+  <div class="dot-matrix" id="dotMatrix"></div>
+
+  <div class="now-row">
+    <span class="now-badge">СЕЙЧАС</span>
+    <span class="now-text" id="nowText">уроки окончены</span>
+  </div>
+
+  <!-- Ассистент (открывает чат с ИИ) -->
+  <div class="assistant" id="openChat">
+    <div class="assistant-dots" id="assistantDots"></div>
+    <div class="assistant-text">
+      <div class="a-title">Ассистент</div>
+      <div class="a-sub">спроси или поручи что угодно</div>
+    </div>
+    <button class="assistant-arrow">↑</button>
+  </div>
+
+  <div class="section-head">
+    <span>∷ КАПЛИ · ДОМАШКА</span>
+    <span id="dropsCount">8 КАПЕЛЬ</span>
+  </div>
+
+  <div class="drops" id="drops"></div>
+
+  <nav class="bottom-bar">
+    <div class="tabs">
+      <button class="tab active" data-tab="wall">Стена</button>
+      <button class="tab" data-tab="hw">ДЗ</button>
+      <button class="tab" data-tab="lessons">Уроки</button>
+      <button class="tab" data-tab="grades">Оценки</button>
+    </div>
+    <button class="fab">+</button>
+  </nav>
+</div>
+
+<!-- ЧАТ АССИСТЕНТА -->
+<div id="chatScreen" class="chat-screen">
+  <div class="chat-header">
+    <button class="chat-close" id="chatClose">←</button>
+    <div class="chat-title-wrap">
+      <div class="chat-title">
+        DeepSeek <span class="ai-badge">AI</span>
+      </div>
+      <div class="chat-sub">спроси про уроки, ДЗ, оценки</div>
+    </div>
+  </div>
+
+  <div class="chat-body" id="chatBody"></div>
+
+  <div class="suggestions" id="suggestions"></div>
+
+  <div class="chat-input-bar">
+    <input id="chatInput" class="chat-input" placeholder="Спроси что-нибудь..." autocomplete="off">
+    <button id="chatSend" class="chat-send">↑</button>
+  </div>
+</div>
+
+<script>
+/* ==================== ДАННЫЕ ==================== */
+const SUBJECTS_SHORT={
+  'Математика':'Мат','Русский язык':'Рус','Литература':'Лит','Физика':'Физ','Химия':'Хим',
+  'Биология':'Био','История':'Ист','География':'Гео','Английский язык':'Анг','Информатика':'Инф',
+  'Физкультура':'Физ-ра','Музыка':'Муз','Технология':'Тех','ОБЖ':'ОБЖ','Обществознание':'Общ','ИЗО':'ИЗО'
+};
+const TIMES=['08:30–09:15','09:25–10:10','10:20–11:05','11:25–12:10','12:20–13:05','13:15–14:00','14:10–14:55'];
+const SCHEDULE={
+  0:['Математика','Русский язык','Литература','История','Английский язык','Физкультура'],
+  1:['Физика','Математика','Биология','География','Информатика'],
+  2:['Химия','Математика','Русский язык','Литература','Музыка','ОБЖ'],
+  3:['Английский язык','Физика','История','Математика','Технология'],
+  4:['Русский язык','Обществознание','География','Биология','ИЗО','Физкультура'],
+  5:['Литература','Математика','Информатика'],
+  6:[]
+};
+const GRADES=[
+  {subject:'Математика',date:'14.12',grade:5},{subject:'Русский язык',date:'14.12',grade:4},
+  {subject:'Литература',date:'14.12',grade:5},{subject:'История',date:'14.12',grade:4},
+  {subject:'Английский язык',date:'14.12',grade:5},{subject:'Физика',date:'13.12',grade:4},
+  {subject:'Химия',date:'12.12',grade:4},{subject:'Математика',date:'12.12',grade:3}
+];
+const HOMEWORK=[
+  {subject:'Математика',due:'на 15.12',text:'§ 12.4, задачи № 456, 457, 458'},
+  {subject:'Русский язык',due:'на 15.12',text:'Упр. 245, разбор по составу'},
+  {subject:'Литература',due:'на 16.12',text:'Читать «Муму», краткий пересказ'},
+  {subject:'Физика',due:'на 16.12',text:'§ 18, лабораторная № 3'},
+  {subject:'Английский язык',due:'на 15.12',text:'С. 84 упр. 5, слова Unit 4'}
+];
+const DOW_SHORT=['ВС','ПН','ВТ','СР','ЧТ','ПТ','СБ'];
+const DOW_FULL=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+const MONTHS=['ЯНВАРЯ','ФЕВРАЛЯ','МАРТА','АПРЕЛЯ','МАЯ','ИЮНЯ','ИЮЛЯ','АВГУСТА','СЕНТЯБРЯ','ОКТЯБРЯ','НОЯБРЯ','ДЕКАБРЯ'];
+
+/* ==================== НАСТРОЙКА ИИ ==================== */
+/* ⚠️ Вставь сюда свой API-ключ DeepSeek (получить на platform.deepseek.com) */
+const DEEPSEEK_API_KEY = '';   // ← сюда ключ, если есть
+const DEEPSEEK_API_URL = 'https://api.deepseek.com/chat/completions';
+
+/* ==================== СОСТОЯНИЕ ==================== */
+let currentTab='wall';
+let currentDayIdx=(new Date().getDay()+6)%7;
+let chatHistory=[
+  { role:'assistant', content:'Привет! Я ассистент внутри твоего дневника. Могу рассказать расписание, оценки, домашку или помочь с любым вопросом.' }
+];
+
+/* ==================== ЭЛЕМЕНТЫ ==================== */
+const loginScreen=document.getElementById('loginScreen');
+const app=document.getElementById('app');
+const gosBtn=document.getElementById('gosBtn');
+const dotMatrix=document.getElementById('dotMatrix');
+const dateLeft=document.getElementById('dateLeft');
+const weekRight=document.getElementById('weekRight');
+const nowText=document.getElementById('nowText');
+const statusText=document.getElementById('statusText');
+const dropsEl=document.getElementById('drops');
+const dropsCount=document.getElementById('dropsCount');
+const tabs=document.querySelectorAll('.tab');
+
+const openChatBtn=document.getElementById('openChat');
+const chatScreen=document.getElementById('chatScreen');
+const chatClose=document.getElementById('chatClose');
+const chatBody=document.getElementById('chatBody');
+const chatInput=document.getElementById('chatInput');
+const chatSend=document.getElementById('chatSend');
+const suggestionsEl=document.getElementById('suggestions');
+
+/* ==================== ВХОД ==================== */
+(function buildLoginDots(){
+  const box=document.getElementById('loginDots');
+  const pattern=[0,1,1,0,1,0,1,0,1,1,0,0,1,0,1,0,1,0,0,1,0,1,1,0,1,0,1];
+  pattern.forEach(v=>{const s=document.createElement('span');if(v)s.classList.add('on');box.appendChild(s);});
+})();
+
+gosBtn.addEventListener('click',()=>{
+  gosBtn.textContent='Входим…';gosBtn.disabled=true;
+  setTimeout(()=>{
+    loginScreen.classList.add('hidden');
+    app.classList.remove('hidden');
+    init();
+  },900);
+});
+
+function init(){
+  updateDateRow();
+  renderDotMatrix();
+  renderAssistantDots();
+  renderTab(currentTab);
+  bindTabs();
+  bindChat();
+}
+
+function updateDateRow(){
+  const now=new Date();
+  dateLeft.textContent=`${DOW_SHORT[now.getDay()]}, ${now.getDate()} ${MONTHS[now.getMonth()]}`;
+  weekRight.textContent=`НЕДЕЛЯ ${getWeekNumber(now)}`;
+}
+function getWeekNumber(d){
+  const date=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  const dayNum=date.getUTCDay()||7;
+  date.setUTCDate(date.getUTCDate()+4-dayNum);
+  const yearStart=new Date(Date.UTC(date.getUTCFullYear(),0,1));
+  return Math.ceil((((date-yearStart)/86400000)+1)/7);
+}
+function renderDotMatrix(){
+  const COLS=30,ROWS=5;
+  dotMatrix.innerHTML='';
+  for(let r=0;r<ROWS;r++){
+    for(let c=0;c<COLS;c++){
+      const dot=document.createElement('i');
+      const cluster=(Math.sin(c*0.55+r*1.3)+Math.cos(c*0.27-r*0.9))*0.5+0.5;
+      if(cluster>0.62)dot.classList.add('lit');
+      if(c>=12&&c<16)dot.classList.add('active');
+      dotMatrix.appendChild(dot);
+    }
+  }
+}
+function renderAssistantDots(){
+  const box=document.getElementById('assistantDots');
+  box.innerHTML='';
+  [1,1,1,0,1,0,1,1,1,1,0,1,0,1,1,0].forEach(v=>{
+    const s=document.createElement('span');
+    if(!v)s.classList.add('off');
+    box.appendChild(s);
+  });
+}
+function bindTabs(){
+  tabs.forEach(tab=>{
+    tab.addEventListener('click',()=>{
+      tabs.forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      currentTab=tab.dataset.tab;
+      renderTab(currentTab);
+    });
+  });
+}
+function renderTab(tab){
+  if(tab==='wall'||tab==='lessons')renderDrops();
+  else if(tab==='grades')renderGrades();
+  else if(tab==='hw')renderHomework();
+}
+function renderDrops(){
+  dropsEl.style.display='flex';
+  const lessons=SCHEDULE[currentDayIdx]||[];
+  dropsCount.textContent=`${lessons.length} ${pluralDrops(lessons.length)}`;
+  dropsEl.innerHTML='';
+  if(lessons.length===0){
+    dropsEl.innerHTML=`<div class="drop" style="animation-delay:.05s">
+      <span class="d-glow"></span><span class="d-title">Выходной</span>
+      <span class="d-sub">уроков нет</span></div>`;
+    statusText.textContent='Выходной';
+    nowText.textContent='уроки не заданы';
+    return;
+  }
+  statusText.textContent='Уроки окончены';
+  nowText.textContent='уроки окончены';
+  lessons.forEach((subject,idx)=>{
+    const d=document.createElement('button');
+    d.className='drop';
+    d.style.animationDelay=`${idx*0.07}s`;
+    const short=SUBJECTS_SHORT[subject]||subject.slice(0,3);
+    d.innerHTML=`<span class="d-glow"></span>
+      <span class="d-title">${short}</span>
+      <span class="d-sub">${TIMES[idx]||''}</span>`;
+    d.addEventListener('click',()=>{
+      d.animate([{transform:'scale(1)'},{transform:'scale(.92)'},{transform:'scale(1)'}],
+        {duration:220,easing:'ease'});
+    });
+    dropsEl.appendChild(d);
+  });
+}
+function pluralDrops(n){
+  const m10=n%10,m100=n%100;
+  if(m10===1&&m100!==11)return 'капля';
+  if(m10>=2&&m10<=4&&(m100<10||m100>=20))return 'капли';
+  return 'капель';
+}
+function renderGrades(){
+  dropsCount.textContent=`${GRADES.length} ОЦЕНОК`;
+  dropsEl.style.display='block';dropsEl.innerHTML='';
+  const wrap=document.createElement('div');wrap.className='list-wrap';
+  GRADES.forEach((g,idx)=>{
+    const row=document.createElement('div');
+    row.className='row-card';row.style.animationDelay=`${idx*0.05}s`;
+    row.innerHTML=`<div><div class="rc-title">${g.subject}</div>
+      <div class="rc-sub">${g.date}</div></div>
+      <div class="rc-badge">${g.grade}</div>`;
+    wrap.appendChild(row);
+  });
+  dropsEl.appendChild(wrap);
+}
+function renderHomework(){
+  dropsCount.textContent=`${HOMEWORK.length} ЗАДАНИЙ`;
+  dropsEl.style.display='block';dropsEl.innerHTML='';
+  const wrap=document.createElement('div');wrap.className='list-wrap';
+  HOMEWORK.forEach((h,idx)=>{
+    const item=document.createElement('div');
+    item.className='hw-item';item.style.animationDelay=`${idx*0.05}s`;
+    item.innerHTML=`<div class="hw-t"><span class="hw-s">${h.subject}</span>
+      <span class="hw-d">${h.due}</span></div>
+      <div class="hw-x">${h.text}</div>`;
+    wrap.appendChild(item);
+  });
+  dropsEl.appendChild(wrap);
+}
+
+/* ==================== ЧАТ ==================== */
+const SUGGESTIONS=[
+  'Что по домашке?',
+  'Какие оценки за неделю?',
+  'Что завтра по расписанию?',
+  'Помоги с математикой'
+];
+
+function bindChat(){
+  openChatBtn.addEventListener('click',openChat);
+  chatClose.addEventListener('click',closeChat);
+  chatSend.addEventListener('click',handleSend);
+  chatInput.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){e.preventDefault();handleSend();}
+  });
+
+  // быстрые подсказки
+  suggestionsEl.innerHTML='';
+  SUGGESTIONS.forEach(text=>{
+    const btn=document.createElement('button');
+    btn.className='suggestion';
+    btn.textContent=text;
+    btn.addEventListener('click',()=>{
+      chatInput.value=text;
+      handleSend();
+    });
+    suggestionsEl.appendChild(btn);
+  });
+}
+
+function openChat(){
+  chatScreen.classList.add('open');
+  if(chatBody.children.length===0){
+    // приветствие при первом открытии
+    chatHistory.forEach(m=>appendMessage(m.role,m.content,false));
+  }
+  setTimeout(()=>chatInput.focus(),450);
+}
+function closeChat(){
+  chatScreen.classList.remove('open');
+}
+
+function handleSend(){
+  const text=chatInput.value.trim();
+  if(!text)return;
+  chatInput.value='';
+  chatSend.disabled=true;
+
+  appendMessage('user',text);
+  chatHistory.push({role:'user',content:text});
+
+  const typingEl=showTyping();
+
+  // получаем ответ
+  askAI(text).then(reply=>{
+    removeTyping(typingEl);
+    appendMessage('assistant',reply);
+    chatHistory.push({role:'assistant',content:reply});
+    chatSend.disabled=false;
+  }).catch(err=>{
+    removeTyping(typingEl);
+    appendMessage('assistant','⚠️ Ошибка: '+err.message);
+    chatSend.disabled=false;
+  });
+}
+
+function appendMessage(role,text,animate=true){
+  const el=document.createElement('div');
+  el.className='msg '+(role==='user'?'user':'bot');
+  if(!animate)el.style.animation='none';
+  el.innerHTML=formatText(text);
+  chatBody.appendChild(el);
+  chatBody.scrollTop=chatBody.scrollHeight;
+  return el;
+}
+
+function formatText(t){
+  // экранируем и делаем простую разметку
+  const safe=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return safe
+    .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
+    .replace(/\n/g,'<br>');
+}
+
+function showTyping(){
+  const el=document.createElement('div');
+  el.className='typing';
+  el.innerHTML='<span></span><span></span><span></span>';
+  chatBody.appendChild(el);
+  chatBody.scrollTop=chatBody.scrollHeight;
+  return el;
+}
+function removeTyping(el){
+  if(el&&el.parentNode)el.parentNode.removeChild(el);
+}
+
+/* ==================== ЛОГИКА ОТВЕТОВ ==================== */
+
+async function askAI(text){
+  // 1) Если есть API-ключ — идём к DeepSeek
+  if(DEEPSEEK_API_KEY){
+    return await askDeepSeek(text);
+  }
+  // 2) Иначе — умная локальная заглушка
+  await new Promise(r=>setTimeout(r,700+Math.random()*500));
+  return localSmartReply(text);
+}
+
+async function askDeepSeek(text){
+  const now=new Date();
+  const systemPrompt=
+    `Ты — умный ассистент внутри школьного электронного дневника. `+
+    `Отвечай кратко, дружелюбно, на русском. `+
+    `Ты знаешь текущую дату: ${now.toLocaleDateString('ru-RU')} (${DOW_FULL[(now.getDay()+6)%7]}).\n`+
+    `Расписание на сегодня (${DOW_FULL[currentDayIdx]}): ${(SCHEDULE[currentDayIdx]||[]).join(', ')||'уроков нет'}.\n`+
+    `Домашка: ${HOMEWORK.map(h=>h.subject+': '+h.text+' ('+h.due+')').join('; ')}.\n`+
+    `Оценки за неделю: ${GRADES.map(g=>g.subject+' '+g.grade+' ('+g.date+')').join(', ')}.\n`+
+    `Если спрашивают про эти данные — отвечай по ним. Если про другое — отвечай как обычно.`;
+
+  const messages=[
+    {role:'system',content:systemPrompt},
+    ...chatHistory.slice(-10) // последние 10 сообщений для контекста
+  ];
+
+  const res=await fetch(DEEPSEEK_API_URL,{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'Authorization':'Bearer '+DEEPSEEK_API_KEY
+    },
+    body:JSON.stringify({
+      model:'deepseek-chat',
+      messages,
+      temperature:0.7,
+      max_tokens:600
+    })
+  });
+
+  if(!res.ok){
+    const errText=await res.text().catch(()=>res.status);
+    throw new Error('DeepSeek API: '+res.status+' '+errText);
+  }
+  const data=await res.json();
+  return data.choices?.[0]?.message?.content?.trim()||'(пустой ответ)';
+}
+
+/* локальные умные ответы (без API-ключа) */
+function localSmartReply(text){
+  const q=text.toLowerCase();
+
+  // про домашку
+  if(/домаш|дз|задани|урок.*зад/.test(q)){
+    const list=HOMEWORK.map(h=>`• <b>${h.subject}</b> (${h.due}): ${h.text}`).join('\n');
+    return `Вот твоя домашка:\n\n${list}`;
+  }
+
+  // про оценки
+  if(/оценк|балл|четверт|итог/.test(q)){
+    const avg=(GRADES.reduce((s,g)=>s+g.grade,0)/GRADES.length).toFixed(2);
+    const list=GRADES.map(g=>`• ${g.subject} — <b>${g.grade}</b> (${g.date})`).join('\n');
+    return `Оценки за неделю:\n\n${list}\n\nСредний балл: <b>${avg}</b>`;
+  }
+
+  // про расписание на завтра
+  if(/завтра/.test(q)){
+    const t=(currentDayIdx+1)%7;
+    const lessons=SCHEDULE[t]||[];
+    if(lessons.length===0)return `${DOW_FULL[t]} — выходной, уроков нет 🎉`;
+    return `Завтра (${DOW_FULL[t]}) ${lessons.length} уроков:\n\n`+
+      lessons.map((s,i)=>`${i+1}. ${s} — ${TIMES[i]||''}`).join('\n');
+  }
+
+  // про расписание на сегодня
+  if(/расписан|сегодня|урок/.test(q)){
+    const lessons=SCHEDULE[currentDayIdx]||[];
+    if(lessons.length===0)return `${DOW_FULL[currentDayIdx]} — выходной, уроков нет 🎉`;
+    return `Сегодня (${DOW_FULL[currentDayIdx]}) ${lessons.length} уроков:\n\n`+
+      lessons.map((s,i)=>`${i+1}. ${s} — ${TIMES[i]||''}`).join('\n');
+  }
+
+  // приветствие
+  if(/привет|здравств|хай|hello/.test(q)){
+    return 'Привет! Чем помочь? Могу рассказать про расписание, оценки или домашку, либо ответить на любой вопрос.';
+  }
+
+  // кто ты
+  if(/кто ты|что ты умеешь|help|помощь/.test(q)){
+    return 'Я ассистент внутри дневника. Умею:\n• рассказывать расписание на сегодня/завтра\n• показывать оценки и средний балл\n• перечислять домашку\n• отвечать на обычные вопросы (если подключён API DeepSeek).';
+  }
+
+  // про математику — простой пример
+  if(/математ|пример|уравнен|реш[ии]/.test(q)){
+    return 'Готов помочь с математикой! Напиши пример или задачу — например «реши 2x+5=13» или «сколько будет 15% от 200». (Для полноценных решений подключи API-ключ DeepSeek.)';
+  }
+
+  // про время
+  if(/врем|час|сколько времени/.test(q)){
+    const now=new Date();
+    return `Сейчас ${now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}.`;
+  }
+
+  // дата
+  if(/дат|какое числ|какой день/.test(q)){
+    const now=new Date();
+    return `Сегодня ${now.getDate()} ${MONTHS[now.getMonth()].toLowerCase()} ${now.getFullYear()}, ${DOW_FULL[(now.getDay()+6)%7]}.`;
+  }
+
+  // дефолт
+  return 'Я пока не подключён к полноценному ИИ (нужен API-ключ DeepSeek в коде). Но могу рассказать про расписание, оценки или домашку — попробуй спросить «что по домашке?» или «какие оценки?».';
+}
+</script>
+</body>
+</html>
